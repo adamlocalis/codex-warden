@@ -1,0 +1,5 @@
+profile = "ci"
+
+[profiles.ci]
+sandbox_mode = "read-only"
+approval_policy = "on-request"
