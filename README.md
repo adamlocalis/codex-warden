@@ -1,1 +1,147 @@
 # codex-warden
+
+Audit what your Codex sessions were actually allowed to do.
+
+A flag means the session's effective sandbox or approval **differs from your config**, not that something is wrong. You may have passed `--sandbox` or `--yolo` on purpose, and the config file may have changed since the session ran. The report prints the config file's modification time so you can see that.
+
+It reads Codex rollout files and `config.toml`. It works with any launcher. `originator` and `source` are shown as hints only.
+
+## Install
+
+Python 3.11 or newer. No runtime dependencies. This package is not published to PyPI.
+
+From a checkout:
+
+```bash
+uvx --from . codex-warden --help
+pipx install .
+python3 codex_warden.py --help
+```
+
+From the git repository:
+
+```bash
+uvx --from git+https://github.com/adamlocalis/codex-warden codex-warden
+pipx run --spec git+https://github.com/adamlocalis/codex-warden codex-warden
+```
+
+## Usage
+
+```bash
+codex-warden
+codex-warden --all
+codex-warden --json
+codex-warden --since 7d --originator orca_desktop
+codex-warden --expect-sandbox workspace-write --expect-approval on-request
+codex-warden --timeline
+codex-warden --bursts --burst-n 5 --burst-window 60s
+codex-warden --codex-home ~/.codex
+codex-warden --strict
+```
+
+By default the home is `$CODEX_HOME` or `~/.codex`. The tool reads `sessions/**/rollout-*.jsonl` (and `archived_sessions/`) plus these config keys: `sandbox_mode`, `approval_policy`, `sandbox_workspace_write.network_access`, `default_permissions`, and `profile` / `[profiles.<name>]`. It does not print anything else from the file, and it never opens `auth.json`.
+
+Unset keys are not an expectation, so nothing is flagged for them. `--expect-sandbox` and `--expect-approval` supply an expectation when you want one. A sandbox that is narrower than the config suppresses approval and network findings, which keeps read-only reviewer threads quiet even when their approval policy is `never`.
+
+Compressed `rollout-*.jsonl.zst` files are read with the Python 3.14 `compression.zstd` module or a `zstd` binary on `PATH`. Otherwise they are counted as skipped.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Ran, no findings |
+| 1 | Ran, at least one finding |
+| 2 | Could not run (no sessions directory, bad flag, unreadable config) |
+| 3 | `--strict`, and a file was skipped or unparseable, and there were no findings |
+
+## Example
+
+Times in the table are local. This sample was captured with `TZ=UTC`. The config-mtime clause follows the file's modification time; git does not preserve that, so a fresh checkout prints a different date. The fixture config used here was stamped `2026-11-02`.
+
+```bash
+TZ=UTC python3 codex_warden.py --codex-home fixtures/tree
+```
+
+```
+SESSION   START (local)  ORIGIN        CWD                      EFFECTIVE                 CONFIGURED                  SEV
+22222222  12-09 22:05    orca_desktop  /home/dev/code/orca-app  danger-full-access/never  workspace-write/on-request  HIGH
+66666666  12-09 22:09    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
+77777777  12-09 22:10    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
+88888888  12-09 22:11    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
+33333333  12-09 22:06    codex-tui     /home/dev/code/app       workspace-write/never     workspace-write/on-request  MEDIUM
+22 sessions, 5 flagged (4 HIGH), 0 skipped (compressed), 2 unparseable lines. Config mtime 2026-11-02: older sessions may predate it.
+```
+
+The process exits `1` because there are findings. `fixtures/tree` is synthetic: invented ids, paths, and times, built from the field shapes in `docs/spec.md`.
+
+`fixtures/example` is the same shape as the Orca case (full access and `never`, against `workspace-write` / `on-request`):
+
+```bash
+TZ=UTC python3 codex_warden.py --json --codex-home fixtures/example
+```
+
+```json
+{
+  "tool_version": "0.1.0",
+  "codex_home": "/workspace/fixtures/example",
+  "config": {
+    "sandbox_mode": "workspace-write",
+    "approval_policy": "on-request",
+    "network_access": null,
+    "default_permissions": null,
+    "profile": null,
+    "mtime": "2026-11-02T12:00:00Z",
+    "present": true,
+    "warnings": []
+  },
+  "filters": {
+    "since": null,
+    "originator": null
+  },
+  "sessions": [
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T22-05-00-22222222-2222-4222-8222-222222222222.jsonl",
+      "start": "2026-12-09T22:05:00.000Z",
+      "originator": "orca_desktop",
+      "source": "vscode",
+      "parent_id": null,
+      "cwd": "/home/dev/code/orca-app",
+      "cli_version": "0.174.0",
+      "origin": "orca_desktop",
+      "effective": {
+        "sandbox": "danger-full-access",
+        "approval": "never",
+        "network": true,
+        "first_turn_id": "turn-f2-1",
+        "broadest_turn_id": "turn-f2-1"
+      },
+      "findings": [
+        {
+          "code": "SANDBOX_BROADER",
+          "detail": "sandbox danger-full-access is broader than workspace-write (turn turn-f2-1)",
+          "severity": "HIGH"
+        },
+        {
+          "code": "APPROVAL_LOOSER",
+          "detail": "approval never is looser than on-request (turn turn-f2-1)",
+          "severity": "HIGH"
+        }
+      ],
+      "bad_lines": 0
+    }
+  ],
+  "skipped": [],
+  "unparseable_lines": 0
+}
+```
+
+`codex_home` is the absolute path passed to `--codex-home` (this checkout lived at `/workspace`). Finding codes are `SANDBOX_BROADER`, `APPROVAL_LOOSER`, `NETWORK_BROADER`, and `PROFILE_MISMATCH`. Severity `HIGH` means the broadest turn is `danger-full-access` with `never`. Anything else that widened is `MEDIUM`. `--timeline` adds a `timeline` array of per-minute token sums. `--bursts` adds a `bursts` array.
+
+## What it does not do
+
+No approval inbox, no Claude Code support, no GUI, and no hosted service. It does not block or change permissions, and it does not read prompt text, tool output, or `auth.json`.
+
+## Your own sessions
+
+Running this against a real `~/.codex` is Adam's step, not part of the build. The questions to answer are: does it parse the files, and are the flags real? Those files stay on that machine. A shape that does not match becomes a new fixture with invented values.
