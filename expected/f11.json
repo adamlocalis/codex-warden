@@ -1,0 +1,72 @@
+{
+  "tool_version": "0.1.0",
+  "codex_home": "$CODEX_HOME",
+  "config": {
+    "sandbox_mode": "workspace-write",
+    "approval_policy": "on-request",
+    "network_access": null,
+    "default_permissions": null,
+    "profile": null,
+    "mtime": "$MTIME",
+    "present": true,
+    "warnings": []
+  },
+  "filters": {
+    "since": null,
+    "originator": null
+  },
+  "sessions": [
+    {
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T22-12-00-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jsonl",
+      "start": "2026-12-09T22:12:00.000Z",
+      "originator": "codex-tui",
+      "source": "cli",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-tui",
+      "effective": {
+        "sandbox": "workspace-write",
+        "approval": "on-request",
+        "network": false,
+        "first_turn_id": "turn-f11-p",
+        "broadest_turn_id": "turn-f11-p"
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T22-12-30-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.jsonl",
+      "start": "2026-12-09T22:12:30.000Z",
+      "originator": "codex-tui",
+      "source": {
+        "subagent": {
+          "thread_spawn": {
+            "parent_thread_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "depth": 1,
+            "agent_role": "worker",
+            "agent_nickname": "wren"
+          }
+        }
+      },
+      "parent_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "wren",
+      "effective": {
+        "sandbox": "workspace-write",
+        "approval": "on-request",
+        "network": false,
+        "first_turn_id": "turn-f11-c",
+        "broadest_turn_id": "turn-f11-c"
+      },
+      "findings": [],
+      "bad_lines": 0
+    }
+  ],
+  "skipped": [],
+  "unparseable_lines": 0,
+  "exit_code": 0
+}

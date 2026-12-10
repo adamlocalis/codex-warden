@@ -1,0 +1,43 @@
+{
+  "tool_version": "0.1.0",
+  "codex_home": "$CODEX_HOME",
+  "config": {
+    "sandbox_mode": "workspace-write",
+    "approval_policy": null,
+    "network_access": null,
+    "default_permissions": ":workspace",
+    "profile": null,
+    "mtime": "$MTIME",
+    "present": true,
+    "warnings": []
+  },
+  "filters": {
+    "since": null,
+    "originator": null
+  },
+  "sessions": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T22-02-00-11111111-1111-4111-8111-111111111111.jsonl",
+      "start": "2026-12-09T22:02:00.000Z",
+      "originator": "codex-tui",
+      "source": "cli",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-tui",
+      "effective": {
+        "sandbox": "workspace-write",
+        "approval": "on-request",
+        "network": false,
+        "first_turn_id": "turn-f1-1",
+        "broadest_turn_id": "turn-f1-1"
+      },
+      "findings": [],
+      "bad_lines": 0
+    }
+  ],
+  "skipped": [],
+  "unparseable_lines": 0,
+  "exit_code": 0
+}

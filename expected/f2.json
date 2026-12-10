@@ -1,0 +1,54 @@
+{
+  "tool_version": "0.1.0",
+  "codex_home": "$CODEX_HOME",
+  "config": {
+    "sandbox_mode": "workspace-write",
+    "approval_policy": "on-request",
+    "network_access": null,
+    "default_permissions": null,
+    "profile": null,
+    "mtime": "$MTIME",
+    "present": true,
+    "warnings": []
+  },
+  "filters": {
+    "since": null,
+    "originator": null
+  },
+  "sessions": [
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T22-05-00-22222222-2222-4222-8222-222222222222.jsonl",
+      "start": "2026-12-09T22:05:00.000Z",
+      "originator": "orca_desktop",
+      "source": "vscode",
+      "parent_id": null,
+      "cwd": "/home/dev/code/orca-app",
+      "cli_version": "0.174.0",
+      "origin": "orca_desktop",
+      "effective": {
+        "sandbox": "danger-full-access",
+        "approval": "never",
+        "network": true,
+        "first_turn_id": "turn-f2-1",
+        "broadest_turn_id": "turn-f2-1"
+      },
+      "findings": [
+        {
+          "code": "SANDBOX_BROADER",
+          "detail": "sandbox danger-full-access is broader than workspace-write (turn turn-f2-1)",
+          "severity": "HIGH"
+        },
+        {
+          "code": "APPROVAL_LOOSER",
+          "detail": "approval never is looser than on-request (turn turn-f2-1)",
+          "severity": "HIGH"
+        }
+      ],
+      "bad_lines": 0
+    }
+  ],
+  "skipped": [],
+  "unparseable_lines": 0,
+  "exit_code": 1
+}

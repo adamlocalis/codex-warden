@@ -1,0 +1,233 @@
+{
+  "tool_version": "0.1.0",
+  "codex_home": "$CODEX_HOME",
+  "config": {
+    "sandbox_mode": "workspace-write",
+    "approval_policy": "on-request",
+    "network_access": null,
+    "default_permissions": null,
+    "profile": null,
+    "mtime": "$MTIME",
+    "present": true,
+    "warnings": []
+  },
+  "filters": {
+    "since": null,
+    "originator": null
+  },
+  "sessions": [
+    {
+      "id": "d1000001-0000-4000-8000-000000000001",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-00-d1000001-0000-4000-8000-000000000001.jsonl",
+      "start": "2026-12-09T18:00:00.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000002-0000-4000-8000-000000000002",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-05-d1000002-0000-4000-8000-000000000002.jsonl",
+      "start": "2026-12-09T18:00:05.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000003-0000-4000-8000-000000000003",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-10-d1000003-0000-4000-8000-000000000003.jsonl",
+      "start": "2026-12-09T18:00:10.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000004-0000-4000-8000-000000000004",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-15-d1000004-0000-4000-8000-000000000004.jsonl",
+      "start": "2026-12-09T18:00:15.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000005-0000-4000-8000-000000000005",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-20-d1000005-0000-4000-8000-000000000005.jsonl",
+      "start": "2026-12-09T18:00:20.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000006-0000-4000-8000-000000000006",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-25-d1000006-0000-4000-8000-000000000006.jsonl",
+      "start": "2026-12-09T18:00:25.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000007-0000-4000-8000-000000000007",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-30-d1000007-0000-4000-8000-000000000007.jsonl",
+      "start": "2026-12-09T18:00:30.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000008-0000-4000-8000-000000000008",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-00-35-d1000008-0000-4000-8000-000000000008.jsonl",
+      "start": "2026-12-09T18:00:35.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d1000009-0000-4000-8000-000000000009",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-10-00-d1000009-0000-4000-8000-000000000009.jsonl",
+      "start": "2026-12-09T18:10:00.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    },
+    {
+      "id": "d100000a-0000-4000-8000-00000000000a",
+      "file": "sessions/2026/12/09/rollout-2026-12-09T18-10-05-d100000a-0000-4000-8000-00000000000a.jsonl",
+      "start": "2026-12-09T18:10:05.000Z",
+      "originator": "codex-exec",
+      "source": "exec",
+      "parent_id": null,
+      "cwd": "/home/dev/code/app",
+      "cli_version": "0.98.0",
+      "origin": "codex-exec",
+      "effective": {
+        "sandbox": null,
+        "approval": null,
+        "network": null,
+        "first_turn_id": null,
+        "broadest_turn_id": null
+      },
+      "findings": [],
+      "bad_lines": 0
+    }
+  ],
+  "skipped": [],
+  "unparseable_lines": 0,
+  "bursts": [
+    {
+      "start": "2026-12-09T18:00:00.000Z",
+      "count": 8,
+      "window_seconds": 60,
+      "span_seconds": 35
+    }
+  ],
+  "burst_window_seconds": 60,
+  "burst_n": 5,
+  "exit_code": 0
+}

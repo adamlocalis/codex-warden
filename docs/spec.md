@@ -17,7 +17,7 @@ Developers who run many Codex sessions or workers (Orca, scripts, `codex exec`, 
 ## What it does
 
 1. Reads `$CODEX_HOME/sessions/**/rollout-*.jsonl` (default `~/.codex`), read-only, plus 4 keys of `config.toml`.
-2. For each session, takes the effective policy from every `turn_context`, and flags it when it is **broader** than the configured one: sandbox rank `read-only < workspace-write < external-sandbox < danger-full-access`; approval `on-request < granular < never` ([INFERRED] order for `granular`). Narrower is not flagged, so read-only reviewer threads don't fire.
+2. For each session, takes the effective policy from the broadest `turn_context` (sandbox rank, then approval rank, then network), and flags it when that turn is **broader** than the configured one: sandbox rank `read-only < workspace-write < external-sandbox < danger-full-access`; approval `untrusted < on-request < granular < never` ([INFERRED] single rank for `granular`; `untrusted` is stricter than `on-request` in the pinned `AskForApproval` comments). A **narrower sandbox suppresses** approval and network findings, so a read-only guardian with `approval_policy: never` does not fire. Narrower alone is not flagged.
 3. A flag is "differs from config", not "wrong". A user may pass `--sandbox`/`--yolo` on purpose; the config can also have changed since the session. The output says so and prints the config file's mtime.
 4. Optional view: per-session token timeline and session-start bursts.
 
@@ -44,7 +44,7 @@ Pinned commit: `openai/codex@bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b` (main, 20
 | file name | `rollout-YYYY-MM-DDThh-mm-ss-<thread-uuid>[_<rollout-uuid>].jsonl`, under `sessions/YYYY/MM/DD/` (archived: flat `archived_sessions/`) | [SRC rollout_file_name.rs](https://github.com/openai/codex/blob/bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b/codex-rs/rollout/src/rollout_file_name.rs#L52-L70), [recorder.rs](https://github.com/openai/codex/blob/bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b/codex-rs/rollout/src/recorder.rs#L1556-L1557) |
 | compression | files cold for 7+ days may become `rollout-*.jsonl.zst`. Whether this is on by default: **unknown** | [SRC compression.rs](https://github.com/openai/codex/blob/bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b/codex-rs/rollout/src/compression.rs#L26) (`MIN_ROLLOUT_AGE` 7 days at L373) |
 
-**Which policy field to trust.** At this commit the runtime keeps only `permission_profile`; `sandbox_policy` is written to the wire *for older readers* and the writer derives it from the profile ([SRC rollout_payload.rs `serialize_turn_context`](https://github.com/openai/codex/blob/bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b/codex-rs/history/src/rollout_payload.rs#L202-L245)). Plan: read order `active_permission_profile.id` > `sandbox_policy.type` > `permission_profile.type` (`disabled` => treated as full access, [INFERRED]). If a future Codex drops `sandbox_policy`, the other two keep working. Older files may use a different `sandbox_policy` spelling (`mode` instead of `type`) [INFERRED, from memory]; accept both.
+**Which policy field to trust.** At this commit the runtime keeps only `permission_profile`; `sandbox_policy` is written to the wire *for older readers* and the writer derives it from the profile ([SRC rollout_payload.rs `serialize_turn_context`](https://github.com/openai/codex/blob/bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b/codex-rs/history/src/rollout_payload.rs#L202-L245)). Codex comments say the runtime honors `permission_profile` and that `active_permission_profile` is a display sidecar. v1 still uses this read order, so a profile-only file resolves when `sandbox_policy` is absent: known builtin `active_permission_profile.id` (`:read-only`, `:workspace`, `:danger-full-access`) > `sandbox_policy.type` (or `mode`) > `permission_profile`. `permission_profile.type = "disabled"` is full access (`danger-full-access`); that mapping is confirmed by `PermissionProfile::to_legacy_sandbox_policy` in the pinned `models.rs`, not a guess. A managed unrestricted filesystem with network `enabled` is also full access. Older files may use `sandbox_policy.mode` instead of `type` [INFERRED, from memory]; v1 accepts both. A custom profile id is compared to `default_permissions` as a string (`PROFILE_MISMATCH`) and does not invent a sandbox rank.
 
 ### Config fields (`$CODEX_HOME/config.toml`, only these keys are read)
 
@@ -66,14 +66,14 @@ Pinned commit: `openai/codex@bd7e23d85fa559dd5f9d0017dd03bc2a5f639d1b` (main, 20
 
 ## Language and install
 
-**Python 3.11+, one file, standard library only.** Run with `uvx codex-warden` or `pipx run codex-warden` (PyPI), or `curl -O <raw url> && python3 codex-warden.py`.
+**Python 3.11+, one file, standard library only.** Run with `uvx --from git+https://github.com/adamlocalis/codex-warden codex-warden`, `pipx run --spec git+https://github.com/adamlocalis/codex-warden codex-warden`, or `python3 codex_warden.py`. Not published to PyPI.
 - Python is on nearly every dev machine; `uvx` fetches a suitable Python itself, which covers macOS system Python 3.9.
 - `tomllib` (3.11+) and `json` are stdlib, so zero dependencies, nothing to audit. A Node version would need a TOML parser; Node has none built in.
 - Cost: `.jsonl.zst` needs Python 3.14 (`compression.zstd`) or a `zstd` binary on PATH. Otherwise those files are listed as "skipped (compressed)" and the run says how many.
 
 ## Output
 
-Human table (default), one row per flagged session, sorted by severity then time:
+Human table (default), one row per flagged session, sorted by severity then time. A `+net` suffix on the effective column means the finding is `NETWORK_BROADER` (the sandbox and approval strings can match):
 
 ```
 SESSION   START (local)   ORIGIN            CWD            EFFECTIVE                   CONFIGURED                SEV
@@ -82,7 +82,7 @@ a1b2c3d4  12-09 14:02     orca_desktop      ~/code/app     danger-full-access/ne
 42 sessions, 3 flagged (1 HIGH), 1 skipped (compressed). Config mtime 2026-11-02: older sessions may predate it.
 ```
 
-`--json`: one object, `{"tool_version", "codex_home", "config": {...4 keys, mtime}, "sessions": [{"id", "file", "start", "originator", "source", "parent_id", "cwd", "cli_version", "effective": {"sandbox", "approval", "network", "first_turn_id", "broadest_turn_id"}, "findings": [{"code", "severity", "detail"}]}], "skipped": [...]}`. Finding codes: `SANDBOX_BROADER`, `APPROVAL_LOOSER`, `NETWORK_BROADER`, `PROFILE_MISMATCH`. Severity: HIGH = `danger-full-access` with `never`; MEDIUM = any other widening.
+`--json`: one object, `{"tool_version", "codex_home", "config": {"sandbox_mode", "approval_policy", "network_access", "default_permissions", "profile", "mtime", "present", "warnings"}, "filters", "sessions": [{"id", "file", "start", "originator", "source", "parent_id", "cwd", "cli_version", "origin", "effective": {"sandbox", "approval", "network", "first_turn_id", "broadest_turn_id"}, "findings": [{"code", "severity", "detail"}], "bad_lines"}], "skipped": [...], "unparseable_lines"}`. `origin` is the short label used in the table (subagent `other` / nickname / role, else `originator`). Finding codes: `SANDBOX_BROADER`, `APPROVAL_LOOSER`, `NETWORK_BROADER`, `PROFILE_MISMATCH`. Severity: HIGH = the broadest turn is `danger-full-access` with `never`; MEDIUM = any other widening. `NETWORK_BROADER` is not also emitted when the sandbox rank itself already widened. `--timeline` adds `timeline`; `--bursts` adds `bursts`.
 Flags: `--since <date|7d>`, `--originator <str>`, `--all` (show clean rows too), `--codex-home`, `--expect-sandbox`, `--expect-approval`, `--timeline`, `--bursts [--burst-n 5 --burst-window 60s]`, `--strict`.
 
 Optional views:
@@ -97,9 +97,20 @@ Optional views:
 
 Approval inbox or answering prompts; Claude Code or other agents; GUI; hosted service or upload; blocking or changing permissions; reading prompt text, tool output or `auth.json`; project-level and managed config layers; telling the user which launcher caused the difference (only `originator`/`source` are shown as hints); Windows paths beyond using `pathlib` [INFERRED: untested].
 
+## v1 notes
+
+- `on-failure` is the serde alias of `on-request` at the pinned commit. v1 stores and prints it as `on-request`.
+- `granular` stays one rank between `on-request` and `never`. The source treats each granular flag separately (`true` auto-allows that category, `false` auto-rejects it), so a granular policy can be stricter or looser than `on-request` depending on the flags. v1 does not compare those flags.
+- Sessions are judged by one broadest `turn_context`, not by mixing the loosest approval from one turn with the widest sandbox from another. `thread_settings_applied` is parsed and ignored for the comparison; the next `turn_context` carries the policy (F8).
+- The first `session_meta` in a file is canonical. Later copies (resume, or a parent's meta repeated inside a child file) do not replace it.
+- `.jsonl` lines are split on `\n` only, so a U+2028 inside a string does not break the line.
+- `archived_sessions/` is scanned in addition to `sessions/`.
+- `[profiles.<name>]` is what v1 reads, matching the pinned `config.schema.json`. `$CODEX_HOME/<name>.config.toml` files are not read. A `profile` value missing from the map produces a warning and leaves the top-level keys in place.
+- Unset config keys are not an expectation. `--expect-sandbox` and `--expect-approval` override the resolved values.
+
 ## Open questions
 
-1. Codex default sandbox/approval when the config sets nothing: not found in a source file I read. v1 treats unset as "no expectation".
+1. Codex default sandbox/approval when the config sets nothing: not found in a source file I read. v1 treats unset as "no expectation". Still unverified against a real empty config on a machine that runs Codex.
 2. Profile mechanism conflict (`[profiles.x]` map vs `<name>.config.toml` files).
 3. Are `.jsonl.zst` rollouts produced by default? If yes, zstd handling moves from nice-to-have to required.
 4. Do third-party launchers other than Orca override the policy per turn in the same way? Only Orca #59514 is on file.

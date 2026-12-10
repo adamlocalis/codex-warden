@@ -1,0 +1,31 @@
+[project]
+name = "codex-warden"
+version = "0.1.0"
+description = "Audit what your Codex sessions were actually allowed to do."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Adam Marsh" }]
+keywords = ["codex", "sandbox", "audit"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/adamlocalis/codex-warden"
+Repository = "https://github.com/adamlocalis/codex-warden"
+
+[project.scripts]
+codex-warden = "codex_warden:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["codex_warden"]

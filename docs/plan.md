@@ -1,4 +1,6 @@
-# codex-warden: plan (draft; nothing starts until Adam approves spec.md)
+# codex-warden: plan
+
+Implemented from this plan. `docs/spec.md` records the choices made where a fixture or the pinned Codex source forced one. M6's own-machine run is still Adam's.
 
 Written Wed 2026-12-09, PT. Rule for every milestone: tests run only on the fixtures below. No real `~/.codex` is read by the build or by CI. Adam's own-machine run (M6) is his to do.
 
