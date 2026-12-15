@@ -446,6 +446,9 @@ def extract_turn(payload: dict) -> dict:
     elif isinstance(sandbox_policy, str) and sandbox_policy:
         policy_kind = sandbox_policy
     profile_sandbox, profile_network = sandbox_from_profile(payload.get("permission_profile"))
+    # A known builtin id is a label. Otherwise sandbox_policy wins over the
+    # profile body: exec 0.177.4 writes type=workspace-write next to a managed
+    # profile whose entries are only read, and it omits active_permission_profile.
     sandbox = PROFILE_SANDBOX.get(profile_id) if profile_id else None
     if sandbox is None:
         sandbox = policy_kind or profile_sandbox
@@ -882,7 +885,7 @@ def render_table(sessions: list[dict], config: dict) -> str:
             shown += " +net"
         body.append(
             [
-                (session.get("id") or "")[:8],
+                short_session_id(session.get("id")),
                 format_local(session.get("start")),
                 session.get("origin") or "",
                 display_cwd(session.get("cwd")),
@@ -900,6 +903,16 @@ def render_table(sessions: list[dict], config: dict) -> str:
         return "  ".join(cell.ljust(widths[index]) for index, cell in enumerate(row)).rstrip()
 
     return "\n".join([emit(headers), *[emit(row) for row in body]])
+
+
+def short_session_id(ident) -> str:
+    """Last 12 hex digits. UUIDv7 ids share a time prefix, so the first 8 collide."""
+    if not isinstance(ident, str) or not ident:
+        return ""
+    hex_chars = "".join(ch for ch in ident if ch in "0123456789abcdefABCDEF")
+    if len(hex_chars) >= 12:
+        return hex_chars[-12:].lower()
+    return ident
 
 
 def policy_pair(sandbox, approval) -> str:
@@ -946,11 +959,22 @@ def render_summary(report: dict) -> str:
     if filters:
         text += " Filter: " + ", ".join(filters) + "."
     mtime = report["config"].get("mtime")
-    if report["config"]["present"] and mtime:
+    if report["config"]["present"] and mtime and session_predates_config(report["sessions"], mtime):
         parsed = parse_time(mtime)
         day = parsed.astimezone().strftime("%Y-%m-%d") if parsed else mtime[:10]
         text += f" Config mtime {day}: older sessions may predate it."
     return text
+
+
+def session_predates_config(sessions: list[dict], mtime: str) -> bool:
+    parsed_mtime = parse_time(mtime)
+    if parsed_mtime is None:
+        return False
+    for session in sessions:
+        start = parse_time(session.get("start"))
+        if start is not None and start < parsed_mtime:
+            return True
+    return False
 
 
 def render_timeline(rows: list[dict]) -> str:
@@ -961,7 +985,7 @@ def render_timeline(rows: list[dict]) -> str:
     total = 0
     for row in rows:
         total += row["tokens"]
-        body.append([(row["id"] or "")[:8], format_local(row["minute"]), str(row["tokens"])])
+        body.append([short_session_id(row["id"]), format_local(row["minute"]), str(row["tokens"])])
     widths = [len(header) for header in headers]
     for row in body:
         for index, cell in enumerate(row):

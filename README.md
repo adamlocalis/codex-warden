@@ -56,20 +56,20 @@ Compressed `rollout-*.jsonl.zst` files are read with the Python 3.14 `compressio
 
 ## Example
 
-Times in the table are local. This sample was captured with `TZ=UTC`. The config-mtime clause follows the file's modification time; git does not preserve that, so a fresh checkout prints a different date. The fixture config used here was stamped `2026-11-02`.
+Times in the table are local. This sample was captured with `TZ=UTC`. SESSION is the last 12 hex digits of the session id. The config-mtime warning is printed only when a listed session started before the config file's modification time. Git does not preserve that time, so a fresh checkout can show a different date or add the warning. The fixture config used here was stamped `2026-11-02`, and every session in the sample started after that, so the warning is absent.
 
 ```bash
 TZ=UTC python3 codex_warden.py --codex-home fixtures/tree
 ```
 
 ```
-SESSION   START (local)  ORIGIN        CWD                      EFFECTIVE                 CONFIGURED                  SEV
-22222222  12-09 22:05    orca_desktop  /home/dev/code/orca-app  danger-full-access/never  workspace-write/on-request  HIGH
-66666666  12-09 22:09    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
-77777777  12-09 22:10    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
-88888888  12-09 22:11    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
-33333333  12-09 22:06    codex-tui     /home/dev/code/app       workspace-write/never     workspace-write/on-request  MEDIUM
-22 sessions, 5 flagged (4 HIGH), 0 skipped (compressed), 2 unparseable lines. Config mtime 2026-11-02: older sessions may predate it.
+SESSION       START (local)  ORIGIN        CWD                      EFFECTIVE                 CONFIGURED                  SEV
+222222222222  12-09 22:05    orca_desktop  /home/dev/code/orca-app  danger-full-access/never  workspace-write/on-request  HIGH
+666666666666  12-09 22:09    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
+777777777777  12-09 22:10    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
+888888888888  12-09 22:11    codex-tui     /home/dev/code/app       danger-full-access/never  workspace-write/on-request  HIGH
+333333333333  12-09 22:06    codex-tui     /home/dev/code/app       workspace-write/never     workspace-write/on-request  MEDIUM
+22 sessions, 5 flagged (4 HIGH), 0 skipped (compressed), 2 unparseable lines.
 ```
 
 The process exits `1` because there are findings. `fixtures/tree` is synthetic: invented ids, paths, and times, built from the field shapes in `docs/spec.md`.
@@ -144,4 +144,4 @@ No approval inbox, no Claude Code support, no GUI, and no hosted service. It doe
 
 ## Your own sessions
 
-Running this against a real `~/.codex` is Adam's step, not part of the build. The questions to answer are: does it parse the files, and are the flags real? Those files stay on that machine. A shape that does not match becomes a new fixture with invented values.
+A check against Codex CLI 0.177.4 `codex exec` is recorded in `docs/spec.md`. The fixtures in `fixtures/exec-01774` copy that shape with invented values. Further real rollout files stay on your machine.

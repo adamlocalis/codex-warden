@@ -120,7 +120,7 @@ class WardenTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("SESSION", out)
         self.assertIn("1 session, 0 flagged (0 HIGH), 0 skipped (compressed).", out)
-        self.assertIn("Config mtime 2026-11-02: older sessions may predate it.", out)
+        self.assertNotIn("older sessions may predate it", out)
 
     def test_f2_high_sandbox_and_approval(self):
         home = self.make_home(["22222222"], CONFIGS / "config-ww-onrequest.toml")
@@ -317,7 +317,7 @@ class WardenTest(unittest.TestCase):
         code, out, _ = self.run_cli(home, "--timeline")
         self.assertEqual(code, 0)
         self.assertIn("4 rows, 800 tokens", out)
-        rows = [line for line in out.splitlines() if line[:8] == "99999999"]
+        rows = [line for line in out.splitlines() if line.startswith("999999999999")]
         self.assertEqual(len(rows), 4)
         code, data, _ = self.report(home, "--timeline")
         self.assertEqual(sum(row["tokens"] for row in data["timeline"]), 800)
@@ -527,8 +527,8 @@ class WardenTest(unittest.TestCase):
         home = self.make_home(["33333333", "22222222"], CONFIGS / "config-ww-onrequest.toml")
         _, out, _ = self.run_cli(home)
         lines = [line for line in out.splitlines() if line[:1].isdigit()]
-        self.assertEqual(lines[0][:8], "22222222")
-        self.assertEqual(lines[1][:8], "33333333")
+        self.assertTrue(lines[0].startswith("222222222222"))
+        self.assertTrue(lines[1].startswith("333333333333"))
 
     def test_readme_tree_rows(self):
         code, out, _ = self.run_cli(ROOT / "fixtures" / "tree")
@@ -536,8 +536,54 @@ class WardenTest(unittest.TestCase):
         self.assertIn("22 sessions, 5 flagged (4 HIGH), 0 skipped (compressed), 2 unparseable lines.", out)
         self.assertIn("danger-full-access/never", out)
         self.assertIn("workspace-write/never", out)
-        for ident in ("22222222", "66666666", "77777777", "88888888", "33333333"):
-            self.assertIn(ident, out)
+        for ident in ("222222222222", "666666666666", "777777777777", "888888888888", "333333333333"):
+            self.assertTrue(any(line.startswith(ident) for line in out.splitlines()), ident)
+
+    def test_shared_uuid_prefix_prints_distinct_session_ids(self):
+        home = ROOT / "fixtures" / "exec-01774"
+        code, out, _ = self.run_cli(home, "--all", "--timeline")
+        self.assertEqual(code, 1)
+        labels = []
+        for line in out.splitlines():
+            if line[:1].isdigit() and not line.startswith("3 sessions") and not line.startswith("1 session"):
+                labels.append(line.split()[0])
+        shown = [label for label in labels if label.startswith("00000000000")]
+        self.assertEqual(shown.count("000000000001"), 2)
+        self.assertEqual(shown.count("000000000002"), 2)
+        self.assertEqual(shown.count("000000000003"), 2)
+        self.assertEqual(len(set(shown)), 3)
+        self.assertNotIn("0190f000", out)
+
+    def test_exec_01774_sandbox_policy_wins(self):
+        home = ROOT / "fixtures" / "exec-01774"
+        code, data, _ = self.report(home)
+        self.assertEqual(code, 1)
+        by_tail = {session["id"][-3:]: session for session in data["sessions"]}
+        match = by_tail["001"]
+        broad = by_tail["002"]
+        narrow = by_tail["003"]
+        self.assertEqual(match["cli_version"], "0.177.4")
+        self.assertEqual(match["originator"], "codex_exec")
+        self.assertEqual(match["source"], "exec")
+        self.assertEqual(match["effective"]["sandbox"], "workspace-write")
+        self.assertEqual(match["effective"]["approval"], "on-request")
+        self.assertEqual(match["findings"], [])
+        self.assertEqual(match["bad_lines"], 0)
+        self.assertEqual(narrow["effective"]["sandbox"], "read-only")
+        self.assertEqual(narrow["findings"], [])
+        self.assertEqual(broad["effective"]["sandbox"], "danger-full-access")
+        self.assertEqual(broad["effective"]["approval"], "never")
+        self.assertEqual(self.codes({"sessions": [broad]}), ["SANDBOX_BROADER", "APPROVAL_LOOSER"])
+        self.assertEqual([session["id"] for session in data["sessions"] if session["findings"]], [broad["id"]])
+
+    def test_mtime_note_only_when_a_session_is_older(self):
+        home = self.make_home(["11111111"], CONFIGS / "config-ww-onrequest.toml")
+        _, out, _ = self.run_cli(home)
+        self.assertNotIn("older sessions may predate it", out)
+        later = datetime(2026, 12, 10, 0, 0, tzinfo=timezone.utc).timestamp()
+        os.utime(home / "config.toml", (later, later))
+        _, out, _ = self.run_cli(home)
+        self.assertIn("Config mtime 2026-12-10: older sessions may predate it.", out)
 
     def test_direct_script_and_version(self):
         proc = subprocess.run(
