@@ -2,9 +2,15 @@
 
 Audit what your Codex sessions were actually allowed to do.
 
-A flag means the session's effective sandbox or approval **differs from your config**, not that something is wrong. You may have passed `--sandbox` or `--yolo` on purpose, and the config file may have changed since the session ran. The report prints the config file's modification time so you can see that.
+codex-warden is a permissions audit for the OpenAI Codex CLI. It reads rollout files under `~/.codex/sessions` and `config.toml`, then compares each session's sandbox and approval policy with the permissions that config asked for. A session whose effective sandbox was `danger-full-access` and whose approval policy was `never`, including one started with `--yolo` or `--dangerously-bypass-approvals-and-sandbox`, is flagged when the config asked for less.
 
-It reads Codex rollout files and `config.toml`. It works with any launcher. `originator` and `source` are shown as hints only.
+A flag means the session differs from your config, not that something is wrong. You may have passed those flags on purpose, and the config file may have changed since the session ran. The report prints the config file's modification time when a listed session started before it. It works with any launcher. `originator` and `source` are shown as hints only.
+
+## Why
+
+Orchestrators and other launchers that start the OpenAI Codex CLI for you, including multi-agent tools, desktop apps, and CI, can run a session with a broader sandbox or approval policy than `config.toml` asks for. The config file alone does not show that. In the Orca desktop app, [issue 59514](https://github.com/stablyai/orca/issues/59514) reported that cross-agent Codex workers inherited the parent chat's Full access and ignored Codex's own permission setting. The fix landed in [pull request 59561](https://github.com/stablyai/orca/pull/59561) and shipped in Orca v1.4.309 (Dec 13, 2026). codex-warden lets you check past sessions from any launcher, including runs from before a fix like that. It reads local rollout files and `config.toml` only, and it sends nothing anywhere.
+
+**Tested against:** real Codex CLI 0.177.4 `codex exec` sessions on Dec 14, 2026; only the danger-full-access/never session was flagged. The invented-value replica is `fixtures/exec-01774`.
 
 ## Install
 
